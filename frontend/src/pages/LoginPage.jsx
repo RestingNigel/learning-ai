@@ -55,8 +55,14 @@ export default function LoginPage() {
           throw profileError;
         }
       }
-    } catch {
-      setError("Something went wrong. Try again.");
+    } catch (loginError) {
+      const status = loginError?.response?.status;
+      const serverMessage = loginError?.response?.data?.message;
+      const message =
+        status === 401
+          ? "Invalid email or password."
+          : serverMessage || loginError?.message || "Something went wrong. Try again.";
+      setError(message);
     } finally {
       setLoading(false);
     }

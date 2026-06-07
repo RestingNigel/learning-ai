@@ -19,14 +19,20 @@ api.interceptors.response.use(
   },
   (error) => {
     const status = error?.response?.status;
+    const requestUrl = String(error?.config?.url || "");
+    const isAuthRequest = requestUrl.includes("/api/auth/");
+
     console.log(
-      `[API ERR] ${String(error?.config?.method || "GET").toUpperCase()} ${error?.config?.url}`,
+      `[API ERR] ${String(error?.config?.method || "GET").toUpperCase()} ${requestUrl}`,
       error?.response?.data || error?.message
     );
-    if (status === 401) {
+
+    if (status === 401 && !isAuthRequest) {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
-      window.location.href = "/login";
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.href = "/login";
+      }
     } else if (status === 429) {
       toast.error("Too many requests — wait a moment");
     } else if (status >= 500) {
